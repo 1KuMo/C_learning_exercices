@@ -395,7 +395,7 @@ int length(Chainee *tab){
 }
 
 
-// EXERCICE 19 
+// EXERCICE 19 ( chiant de fou )
 typedef struct{
     char nom[32];
     Date dn;
@@ -403,13 +403,57 @@ typedef struct{
 
 
 int age(Person p, Date ref){
-    return;
+    int ans = ref.y - p.dn.y;
+    if(p.dn.m < ref.m ){
+        return ans;
+    }
+    if(p.dn.m == ref.m && p.dn.j <= ref.j){
+        return ans;
+    }
+    return ans-1;
+}
+
+
+// EXERCICCE 20 
+typedef struct {
+    int id;
+    double solde;
+} Compte;
+
+
+bool depot(Compte* c, double montant){
+    if(montant <= 0.0 || c == NULL){
+        return false;
+    }
+    c->solde += montant;
+    return true;
+}
+
+
+bool retrait(Compte* c, double montant){
+    if(montant <= 0.0 || c == NULL || montant > c->solde ){
+        return false;
+    }
+    c->solde -= montant;
+    return true;    
 }
 
 
 int main(){
-    /* 19 */
+    /* 20 
+    Compte c1 = {1, 1000.0};
+    printf("solde : %f\n", c1.solde);
+    depot(&c1, 1000.0);
+    printf("solde : %f\n", c1.solde);
+    retrait(&c1, 1200.0);
+    printf("solde : %f\n", c1.solde);
+    */
 
+    /* 19 
+    Person p = {"toad", {15, 6, 2000}};
+    Date ref = {15, 6, 2026};
+    printf("%d\n", age(p, ref));
+    */
 
     /* 18 
     Chainee* tab = NULL;
