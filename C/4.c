@@ -306,15 +306,150 @@ Livre findByAuthor(Livre* tab, char *auteur, int n){
 }
 
 
+// EXERCICE 16 
+typedef struct{
+    double L;
+    double l; 
+    double h;
+} Box;
+
+
+double volume(Box a){
+    return a.L * a.l * a.h;
+}
+
+
+bool can_nest(Box a, Box b){
+    if(a.L < b.L && a.l < b.l && a.h < b.h){
+        return true;
+    }
+    return false;
+}
+
+
+// EXERCICE 17 
+typedef struct{
+    double min;
+    double max;
+    double moy;
+    double var;
+} Stats;
+
+
+Stats compute(double *tab, int n){
+    if(n<=0){
+        Stats vide = {0.0,0.0,0.0,0.0};
+        return vide;
+    }
+    double min = tab[0];
+    double max = tab[0];
+    double somme = 0;
+    double* cur = tab;
+    double somme_carres = 0;
+
+    while(cur < tab + n){
+        somme += *cur;
+        somme_carres += pow(*cur, 2);
+        if(*cur < min){
+            min = *cur;
+            printf("min : %f\n", min);
+        }
+        if(*cur > max){
+            max = *cur;
+        }
+        cur++;
+    }
+
+    double moyenne = somme / n;
+    double var = ( somme_carres / n )- pow(moyenne, 2);
+    Stats ret = {min, max, moyenne, var};
+    return ret;
+}
+
+
+// EXERCICE 18 
+struct Chainee{
+    int val;
+    struct Chainee *suiv;
+};
+typedef struct Chainee Chainee;
+
+
+void push_front(Chainee** tete, int val){
+    Chainee* new = malloc(sizeof(Chainee));
+
+    new->val = val;
+    new->suiv = *tete;
+    *tete = new;
+}
+
+
+int length(Chainee *tab){
+    int sum = 0 ;
+    Chainee* cur = tab;
+    while(cur != NULL){
+        cur = cur->suiv;
+        sum++;
+    }
+    return sum;
+}
+
+
+// EXERCICE 19 
+typedef struct{
+    char nom[32];
+    Date dn;
+} Person;
+
+
+int age(Person p, Date ref){
+    return;
+}
+
+
 int main(){
-    /* 15 */
+    /* 19 */
+
+
+    /* 18 
+    Chainee* tab = NULL;
+
+    // push_front(&tab, 3);
+    // push_front(&tab, 2);
+    // push_front(&tab, 1);
+
+    Chainee* pt_tab = tab;
+    printf("contenu de la liste : ");
+    while (pt_tab != NULL) {
+        printf("%d -> ", pt_tab->val);
+        pt_tab = pt_tab->suiv; 
+    }
+    printf("trop null\n");
+    printf("%d\n", length(tab));
+    */
+
+    /* 17
+    double tab[] = {2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0};
+    Stats ret = compute(tab, 8);
+    printf("min : %f\nmax : %f\nmoyenne : %f\nvariance : %f\n", ret.min, ret.max, ret.moy, ret.var);
+    */
+
+    /* 16 
+    Box a = {2.0, 2.5, 1.5};
+    Box b = {4.0, 3.0, 2.0};
+    printf("volume : %f\n", volume(b));
+    printf("can nest ? : %d\n", can_nest(a, b));
+    */
+
+    /* 15 
     Livre l = {"bleu", "toad", 1900};
     Livre l2 = {"rouge", "mario", 2000};
     Livre l3 = {"vert", "luigi", 2100};
 
     Livre tab[] = {l, l2, l3};
     Livre ret = findByAuthor(tab, "mario", 3);
-    printf("titre : %s\n année : %d\n", ret.titre, ret.an);
+    printf("titre : %s\nannée : %d\n", ret.titre, ret.an);
+    */
 
     /* 14 
     Mat2 m = {1, 0, 0, 1};
