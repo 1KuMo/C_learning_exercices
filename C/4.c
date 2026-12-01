@@ -277,6 +277,7 @@ Point mul(Mat2 m, Point p){
 
 
 // EXERCICE 15 
+// https://www.ibm.com/docs/fr/i/7.6.0?topic=s-compare-strings-strcmp
 
 typedef struct{
     char titre[64];
@@ -285,27 +286,36 @@ typedef struct{
 } Livre;
 
 
-Livre findByAuthor(Livre* tab, char auteur){
-    bool found = false;
+Livre findByAuthor(Livre* tab, char *auteur, int n){
     Livre* cur = tab;
-    while(!found && cur!=NULL){
-        if(cur->auteur == auteur){
-            found = true ;
+    bool Last = false;
+    printf("%s", auteur); 
+        while(!Last){
+        printf("0");
+        if(!strcmp(cur->auteur, auteur)){
+            printf("-1\n");
             return *cur;
+        }
+        if(cur == &tab[n-1]){
+            Last = true;
+            printf("-2\n");
         }
         cur++;
     }
-    return NULL;
+
 }
 
 
 int main(){
     /* 15 */
     Livre l = {"bleu", "toad", 1900};
-    Livre l2 = {"rouge", "mario", 1900};
-    Livre l3 = {"vert", "luigi", 1900};
+    Livre l2 = {"rouge", "mario", 2000};
+    Livre l3 = {"vert", "luigi", 2100};
 
     Livre tab[] = {l, l2, l3};
+    Livre ret = findByAuthor(tab, "mario", 3);
+    printf("titre : %s\n année : %d\n", ret.titre, ret.an);
+
     /* 14 
     Mat2 m = {1, 0, 0, 1};
     Point p = {3.0, 4.0};
