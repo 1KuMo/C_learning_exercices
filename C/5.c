@@ -6,6 +6,26 @@
 #include <string.h>
 #include <ctype.h>
 
+/* 
+Meilleur cours de l'histoire rien à redire 
+https://openclassrooms.com/fr/courses/19980-apprenez-a-programmer-en-c/16421-manipulez-des-fichiers-a-l-aide-de-fonctionsa
+
+r : lecture 
+w : ecriture (Si le fichier n'existe pas, il sera créé)
+a : append (Si le fichier n'existe pas, il sera créé)
+a+ : ajout en lecture / écriture à la fin (Si le fichier n'existe pas, il sera créé)
+r+ : lecture et écriture 
+w+ : lecture et éctiture ( avec remplacement )
+
+fputc écrit un caractère dans le fichier (UN SEUL caractère à la fois).
+
+fputs écrit une chaîne dans le fichier.
+
+fprintf écrit une chaîne formatée dans le fichier.
+*/
+
+#define MAX 1000
+
 int main(){
 
     // /*=============== LIRE ===============*/
@@ -58,6 +78,21 @@ int main(){
     //     printf("echec ouverture");
     //     exit(1);
     // }
+
+    /* EXERCICE 2 
+    FILE * fic = NULL;
+    fic = fopen("journal.txt", "a");
+
+    if (fic!=NULL){
+        char buf[MAX];
+        fgets(buf, MAX, stdin);
+        while (buf[0]!= '\n'){
+            fputs(buf, fic);
+            fgets(buf, MAX, stdin);
+        }
+        printf("added notes to your notebook successfully! ( hope so )");
+    }
+    */
 
     return 0;
 }
