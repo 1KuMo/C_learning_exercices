@@ -21,7 +21,7 @@ int menu(){
                 return players_amount;
             }
     }
-    printf("please enter waited values next time...");
+    printf("please enter waited values next time...\n");
     assert(1==0); // terrifiant
 }
 
@@ -34,13 +34,16 @@ typedef struct{
 } Player;
 
 
-void player_init(Player* p, int is_bot, int p_num){
-    // pseudo ( and symbol for bot )
+bool player_init(Player* p, bool is_bot, int p_num){
     if(is_bot){
         p->pseudo = "bot";
         p->symbol = 'o';
+        p->win = 0;
+        p->loose = 0;
+        return true;
     }
 
+    // pseudo
     printf("\nEnter your pseudo : ");
     scanf("%s", p->pseudo);
 
@@ -51,23 +54,27 @@ void player_init(Player* p, int is_bot, int p_num){
         p->symbol = 'o';
     }
 
-    printf("Your symbol is ' %c ' ! ", p->symbol);
+    printf("Player %d, your symbol is ' %c ' !\n", p_num, p->symbol);
 
     // win / loss 
     p->win = 0;
     p->loose = 0;
 
-    printf("player initiated!");
+    printf("player %d initiated!\n", p_num);
+    return true;
 }
 
 
 int main(){
     int amount = menu();
-    int is_bot = false;
+    bool is_bot = false;
+    if(amount == 2) is_bot = true;
 
     Player player1;
     Player player2;
     player_init(&player1, is_bot, 1);
+    player_init(&player2, is_bot, 2);
+
 
     if(amount == 2){
         player_init(&player2, is_bot, 2);
