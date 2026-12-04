@@ -65,8 +65,36 @@ bool player_init(Player* p, bool is_bot, int p_num){
 }
 
 
+int** init_grid(){
+    printf("uuuuuuu");
+}
+
+
+bool check_round(int** grid){
+    
+}
+
+
+void display_grid(){
+    printf("toadtoadtoad");
+}
+
+
+int play_round(){
+    printf("aeiouy");
+    return 0;
+}
+
+
+void 
+
+
 int main(){
+
     int amount = menu();
+
+    // ============ player initiation ============
+
     bool is_bot = false;
     if(amount == 2) is_bot = true;
 
@@ -83,6 +111,13 @@ int main(){
         player_init(&player2, is_bot, -1);
     }
 
+    // ============ grid display ============
+
+
+    // ============ true gaming (loop) ============
+
+
+    // ============ end structure ============
 
     return 0;
 }
