@@ -76,20 +76,52 @@ void init_grid(char grid[3][3]){
 
 
 bool check_round(Player* player, char grid[3][3]){
-    // lignes 
+    // lignes et col
     char l;
+    char c;
+    char c2;
+    bool l_good = true;
+    bool c_good = true;
+
     for(int i = 0; i <= 3; i++){
         l = grid[i][0];
+        l_good = true;
+        c_good = true;
+        c = grid[0][i];
+
         for(int j = 0; j<=3; j++){
+            c2 = grid[j][i];
+
+            if(c2 != c){
+                c_good = false;
+            }
+            else if(c2 == c && c_good && c2 != ' '){
+                printf("\nVictoire des %c !", c);
+                printf("\nLe joueur %s a gagné", player->pseudo);
+                return true;
+            }
+
             if(grid[i][j] != l){
-                break;
-            }else if(grid[i][j] == l && j == 3){
+                l_good = false;
+            }
+            else if(grid[i][j] == l && l_good && grid[i][j] != ' '){
                 printf("\nVictoire des %c !", l);
                 printf("\nLe joueur %s a gagné", player->pseudo);
                 return true;
             }
         }
     }
+
+    char mid = grid[1][1];
+    char d;
+    char g;
+
+    for(int i = 0; i <= 3; i++){
+        for(int j = 0; j<=3; j++){
+
+        }
+    }
+    
 
     // match nul 
     for(int i = 0; i <= 3; i++){
