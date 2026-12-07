@@ -75,8 +75,31 @@ void init_grid(char grid[3][3]){
 }
 
 
-bool check_round(char grid[3][3]){
-    
+bool check_round(Player* player, char grid[3][3]){
+    // lignes 
+    char l;
+    for(int i = 0; i <= 3; i++){
+        l = grid[i][0];
+        for(int j = 0; j<=3; j++){
+            if(grid[i][j] != l){
+                break;
+            }else if(grid[i][j] == l && j == 3){
+                printf("\nVictoire des %c !", l);
+                printf("\nLe joueur %s a gagné", player->pseudo);
+                return true;
+            }
+        }
+    }
+
+    // match nul 
+    for(int i = 0; i <= 3; i++){
+        for(int j = 0; j<=3; j++){
+            if(grid[i][j] == ' '){
+                printf("Match nul!");
+                return true;
+            }
+        }
+    }
 }
 
 
@@ -91,27 +114,35 @@ void display_grid(char grid[3][3]){
 
 
 void play_round(Player* player, char grid[3][3]){
-    printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
-
     int s1;
     int s2;
-    scanf("%d %d", &s1, &s2);
+    bool played = false; 
 
-    if((0 < s1 <= 3) && (0 < s2 <= 3)){
-        if(grid[s1][s2] == ' '){
-            grid[s1][s2] = player->symbol;
+    while(!played){
+        printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
+        scanf("%d %d", &s1, &s2);
+
+        if((0 < s1 <= 3) && (0 < s2 <= 3)){
+            if(grid[s1][s2] == ' '){
+                grid[s1][s2] = player->symbol;
+                played = true;
+            }
+            else {
+                printf("Case déjà occupée, choisissez une case libre.");
+            }
         }
         else {
-            printf("Case déjà occupée, choisissez une case libre.");
+            printf("Invalid position : enter 2 numbers between 1 to 3.");
         }
-    }
-    else {
-        printf("Invalid position : enter 2 numbers between 1 to 3.");
     }
 }
 
 
 int play_bot(){
+    srand((unsigned int)time(NULL));
+    int tirage = rand() % 2 + 1;
+    
+
     return 1;
 }
 
@@ -158,7 +189,7 @@ int main(){
     while(verif){
         play_round(pt_active, grid);
         display_grid(grid);
-        verif = check_round(grid);
+        verif = check_round(pt_active, grid); // j'aurais pu gérer l'affichage avec des magics numbers mais on va éviter..
     }    
 
     // ============ end structure ============
