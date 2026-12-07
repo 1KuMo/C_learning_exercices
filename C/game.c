@@ -83,28 +83,31 @@ bool check_round(Player* player, char grid[3][3]){
     bool l_good = true;
     bool c_good = true;
 
-    for(int i = 0; i <= 3; i++){
+    for(int i = 0; i < 3; i++){
         l = grid[i][0];
         l_good = true;
         c_good = true;
         c = grid[0][i];
 
-        for(int j = 0; j<=3; j++){
+        for(int j = 0; j<3; j++){
             c2 = grid[j][i];
 
             if(c2 != c){
                 c_good = false;
             }
-            else if(c2 == c && c_good && c2 != ' '){
+            // on peut ne vérifier uniquement le dernier car pour != ' ' car il est censé etre comme les autres 
+            // donc si le dernier est espace et que toutes les autres conditions sont remplies alors on refuse 
+            else if(c2 == c && c_good && c2 != ' ' && j==2){
                 printf("\nVictoire des %c !", c);
-                printf("\nLe joueur %s a gagné", player->pseudo);
+                // le dernier a avoir joué c'est celui qui gagne ( j'espère )
+                printf("\nLe joueur %s a gagné", player->pseudo); 
                 return true;
             }
 
             if(grid[i][j] != l){
                 l_good = false;
             }
-            else if(grid[i][j] == l && l_good && grid[i][j] != ' '){
+            else if(grid[i][j] == l && l_good && grid[i][j] != ' ' && j==2){
                 printf("\nVictoire des %c !", l);
                 printf("\nLe joueur %s a gagné", player->pseudo);
                 return true;
@@ -112,26 +115,57 @@ bool check_round(Player* player, char grid[3][3]){
         }
     }
 
-    char mid = grid[1][1];
-    char d;
-    char g;
 
-    for(int i = 0; i <= 3; i++){
-        for(int j = 0; j<=3; j++){
+    // diagonales 
+    int right_list[3];
+    char right;
+    char left;
+    bool left_good = true;
+    left = grid[0][0];
 
+    for(int j = 0; j < 3; j++){
+        // diag gauche
+        if(left != grid[j][j]){
+            left_good = false;
         }
+        else if(left_good && left == grid[j][j] && j == 2 && grid[j][j] != ' '){
+            printf("\nVictoire des %c !", left);
+            printf("\nLe joueur %s a gagné", player->pseudo);
+            return true;
+        }
+
+        // diag droite
+        right = grid[j][2 - j];
+        right_list[j] = right;
     }
+
+    if(right_list[0] == right_list[1] && right_list[1] == right_list[2] && right != ' '){
+        printf("\nVictoire des %c !", right);
+        printf("\nLe joueur %s a gagné", player->pseudo);
+        return true;
+    }
+
     
 
     // match nul 
-    for(int i = 0; i <= 3; i++){
-        for(int j = 0; j<=3; j++){
+    bool nul = true ;
+    for(int i = 0; i < 3; i++){
+        for(int j = 0; j<3; j++){
             if(grid[i][j] == ' '){
-                printf("Match nul!");
-                return true;
+                nul = false ;
+                break;
             }
         }
+        if(!nul){
+            break;
+        }
     }
+    if(nul){
+        printf("Match nul!");
+        return true;
+    }
+    
+    return false;
 }
 
 
