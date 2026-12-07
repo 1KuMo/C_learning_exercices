@@ -9,15 +9,15 @@
 
 int menu(){
     int players_amount;
-    printf("=============================\n           MORPION\n=============================\n1. Joueur contre joueur\n2. Joueur contre ordinateur\n3. Quitter\nVotre choix : ");
+    printf("=============================\n           MORPION\n=============================\n1. Joueur contre ordinateur\n2. Joueur contre joueur\n3. Quitter\nVotre choix : ");
     scanf("%d", &players_amount);
-    if(players_amount > 0 && players_amount <= 3){
+    if(players_amount > 0 && players_amount <= 3){ 
         return players_amount;
     }
     for(int attempts = 1; attempts <= 3 ; attempts++){
         printf("Please enter a valid value.( attempts n.%d )\nVotre choix : ", attempts);
         scanf("%d", &players_amount);
-            if(players_amount > 0 && players_amount < 3){
+            if(players_amount > 0 && players_amount <= 3){
                 return players_amount;
             }
     }
@@ -27,8 +27,8 @@ int menu(){
 
 
 typedef struct{
-    char* pseudo;
-    char* symbol;
+    char pseudo[32];
+    char symbol;
     int win;
     int loose;
 } Player;
@@ -36,7 +36,7 @@ typedef struct{
 
 bool player_init(Player* p, bool is_bot, int p_num){
     if(is_bot){
-        p->pseudo = "bot";
+        strcpy(p->pseudo, "Bot");
         p->symbol = 'o';
         p->win = 0;
         p->loose = 0;
@@ -45,7 +45,7 @@ bool player_init(Player* p, bool is_bot, int p_num){
 
     // pseudo
     printf("\nEnter your pseudo : ");
-    scanf("%s", p->pseudo);
+    scanf("%31s", p->pseudo);
 
     // symbol
     if(p_num == 1){
@@ -65,18 +65,27 @@ bool player_init(Player* p, bool is_bot, int p_num){
 }
 
 
-int** init_grid(){
-    printf("uuuuuuu");
+void init_grid(char grid[3][3]){
+    for(int l = 0; l < 3; l++){
+        for(int col = 0; col < 3; col++){
+            grid[l][col] = ' ';
+        }
+    }
 }
 
 
-bool check_round(int** grid){
+bool check_round(char grid[3][3]){
     
 }
 
 
-void display_grid(){
-    printf("toadtoadtoad");
+void display_grid(char grid[3][3]){
+    printf("\n    1   2   3\n");
+    for (int l = 0; l < 3; l++){
+        printf("  +---+---+---+\n");
+        printf("%d | %c | %c | %c |\n", l + 1, grid[l][0], grid[l][1], grid[l][2]);
+    }
+    printf("  +---+---+---+\n\n");
 }
 
 
@@ -86,32 +95,30 @@ int play_round(){
 }
 
 
-void 
-
-
 int main(){
 
     int amount = menu();
+    if(amount == 3) return 0;
 
     // ============ player initiation ============
 
     bool is_bot = false;
-    if(amount == 2) is_bot = true;
 
     Player player1;
     Player player2;
     player_init(&player1, is_bot, 1);
-    player_init(&player2, is_bot, 2);
 
-
-    if(amount == 2){
-        player_init(&player2, is_bot, 2);
-    }else{ 
+    if(amount == 1){
         is_bot = true;
         player_init(&player2, is_bot, -1);
+    }else{ 
+        player_init(&player2, is_bot, 2);
     }
 
     // ============ grid display ============
+    char grid[3][3];
+    init_grid(grid);
+    display_grid(grid);
 
 
     // ============ true gaming (loop) ============
