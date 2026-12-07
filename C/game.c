@@ -155,8 +155,8 @@ void play_round(Player* player, char grid[3][3]){
         scanf("%d %d", &s1, &s2);
 
         if((0 < s1 <= 3) && (0 < s2 <= 3)){
-            if(grid[s1][s2] == ' '){
-                grid[s1][s2] = player->symbol;
+            if(grid[s1-1][s2-1] == ' '){
+                grid[s1-1][s2-1] = player->symbol;
                 played = true;
             }
             else {
