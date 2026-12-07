@@ -164,7 +164,7 @@ bool check_round(Player* player, char grid[3][3]){
         printf("Match nul!");
         return true;
     }
-    
+
     return false;
 }
 
@@ -188,7 +188,7 @@ void play_round(Player* player, char grid[3][3]){
         printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
         scanf("%d %d", &s1, &s2);
 
-        if((0 < s1 <= 3) && (0 < s2 <= 3)){
+        if((s1 > 0 && s1 <= 3) && (s2 > 0 && s2 <= 3)){
             if(grid[s1-1][s2-1] == ' '){
                 grid[s1-1][s2-1] = player->symbol;
                 played = true;
@@ -251,11 +251,16 @@ int main(){
         pt_active = &player2;
     }
 
-    bool verif = true;
-    while(verif){
+    bool verif = false;
+    while(!verif){
         play_round(pt_active, grid);
         display_grid(grid);
         verif = check_round(pt_active, grid); // j'aurais pu gérer l'affichage avec des magics numbers mais on va éviter..
+        if(pt_active == &player1){
+            pt_active = &player2;
+        }else{
+            pt_active = &player1;
+        }
     }    
 
     // ============ end structure ============
