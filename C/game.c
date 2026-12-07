@@ -5,6 +5,7 @@
 #include <assert.h>
 #include <string.h>
 #include <ctype.h>
+#include <time.h>
 
 
 int menu(){
@@ -89,11 +90,30 @@ void display_grid(char grid[3][3]){
 }
 
 
-int play_round(){
-    printf("aeiouy");
-    return 0;
+void play_round(Player* player, char grid[3][3]){
+    printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
+
+    int s1;
+    int s2;
+    scanf("%d %d", &s1, &s2);
+
+    if((0 < s1 <= 3) && (0 < s2 <= 3)){
+        if(grid[s1][s2] == ' '){
+            grid[s1][s2] = player->symbol;
+        }
+        else {
+            printf("Case déjà occupée, choisissez une case libre.");
+        }
+    }
+    else {
+        printf("Invalid position : enter 2 numbers between 1 to 3.");
+    }
 }
 
+
+int play_bot(){
+    return 1;
+}
 
 int main(){
 
@@ -115,14 +135,31 @@ int main(){
         player_init(&player2, is_bot, 2);
     }
 
-    // ============ grid display ============
+    // ============ grid display ( 1st round ) ============ 
+
     char grid[3][3];
     init_grid(grid);
     display_grid(grid);
 
-
     // ============ true gaming (loop) ============
 
+    srand((unsigned int)time(NULL)); // time(NULL) returns the timestamp
+    int tirage = rand() % 2 + 1;
+
+    Player *pt_active;
+
+    if(tirage == 1){
+        pt_active = &player1;
+    }else{
+        pt_active = &player2;
+    }
+
+    bool verif = true;
+    while(verif){
+        play_round(pt_active, grid);
+        display_grid(grid);
+        verif = check_round(grid);
+    }    
 
     // ============ end structure ============
 
