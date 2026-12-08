@@ -234,8 +234,8 @@ void play_botv2(Player* bot, char grid[3][3]){
     */
 
     // hurting
-    int emptyX[9];
-    int emptyY[9];
+    int emptyX[10];
+    int emptyY[10];
     int k = 0;
     for(int i = 0; i < 3 ; i++ ){
         for(int j = 0; j < 3; j++){
@@ -248,8 +248,8 @@ void play_botv2(Player* bot, char grid[3][3]){
     }
 
     // checks the bot possible win
-    for(int i = 0; i <= k ; i++){
-        grid[emptyX[k]][emptyY[k]] = 'o';
+    for(int i = 0; i < k ; i++){
+        grid[emptyX[i]][emptyY[i]] = 'o';
         int test = check_round(bot, grid);
         if(test == 1){
             return;
@@ -257,31 +257,28 @@ void play_botv2(Player* bot, char grid[3][3]){
         if(test == 2){
             return;
         }
-        grid[emptyX[k]][emptyY[k]] = ' ';
+        grid[emptyX[i]][emptyY[i]] = ' ';
     }
 
     // checks the player possible win
-    for(int i = 0; i <= k ; i++){
-        grid[emptyX[k]][emptyY[k]] = 'x';
+    for(int i = 0; i < k ; i++){
+        grid[emptyX[i]][emptyY[i]] = 'x';
         int test = check_round(bot, grid);
         if(test == 1){
-            grid[emptyX[k]][emptyY[k]] = 'o';
-            
+            grid[emptyX[i]][emptyY[i]] = 'o';
+            return ; 
         }
-        grid[emptyX[k]][emptyY[k]] = ' ';
+        grid[emptyX[i]][emptyY[i]] = ' ';
     }
 
-    if (grid[2][2] == ' '){
-        grid[2][2] = 'o';
-        return;
-    }
-    
-    int cornersX[] = {1,3,1,3}; 
-    int cornersY[] = {1,1,3,3};
-    for(int k = 0; k < 4; k++){
+    // corners and middle
+    int cornersX[] = {1, 0, 0, 2, 2};
+    int cornersY[] = {1, 0, 2, 0, 2};
+    for(int k = 0; k < 5; k++){
         if(grid[cornersX[k]][cornersY[k]] == ' '){
             // on prend le premier qui passe
             grid[cornersX[k]][cornersY[k]] = 'o';
+            return;
         }
     }
 
@@ -320,15 +317,17 @@ int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool i
             }
         } 
     }   
-    // le dernier a avoir joué c'est celui qui gagne ( j'espère )
-    printf("\nVictoire des %c !", pt_active->symbol);
-    printf("\nLe joueur %s a gagné\n", pt_active->pseudo);
-    if(pt_active == p1){
-        p1->win += 1 ;
-        p2->loose += 1 ;
-    }else{
-        p2->win += 1 ;
-        p1->loose += 1 ;
+    if(verif == 1){
+        // le dernier a avoir joué c'est celui qui gagne ( j'espère )
+        printf("\nVictoire des %c !", pt_active->symbol);
+        printf("\nLe joueur %s a gagné\n", pt_active->pseudo);
+        if(pt_active == p1){
+            p1->win += 1 ;
+            p2->loose += 1 ;
+        }else{
+            p2->win += 1 ;
+            p1->loose += 1 ;
+        }
     }
 }
 
