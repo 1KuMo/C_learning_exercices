@@ -98,9 +98,6 @@ int check_round(Player* player, char grid[3][3]){
             // on peut ne vérifier uniquement le dernier car pour != ' ' car il est censé etre comme les autres 
             // donc si le dernier est espace et que toutes les autres conditions sont remplies alors on refuse 
             else if(c2 == c && c_good && c2 != ' ' && j==2){
-                printf("\nVictoire des %c !", c);
-                // le dernier a avoir joué c'est celui qui gagne ( j'espère )
-                printf("\nLe joueur %s a gagné\n", player->pseudo); 
                 return 1;
             }
 
@@ -108,8 +105,6 @@ int check_round(Player* player, char grid[3][3]){
                 l_good = false;
             }
             else if(grid[i][j] == l && l_good && grid[i][j] != ' ' && j==2){
-                printf("\nVictoire des %c !", l);
-                printf("\nLe joueur %s a gagné\n", player->pseudo);
                 return 1;
             }
         }
@@ -129,8 +124,6 @@ int check_round(Player* player, char grid[3][3]){
             left_good = false;
         }
         else if(left_good && left == grid[j][j] && j == 2 && grid[j][j] != ' '){
-            printf("\nVictoire des %c !", left);
-            printf("\nLe joueur %s a gagné\n", player->pseudo);
             return 1;
         }
 
@@ -140,8 +133,6 @@ int check_round(Player* player, char grid[3][3]){
     }
 
     if(right_list[0] == right_list[1] && right_list[1] == right_list[2] && right != ' '){
-        printf("\nVictoire des %c !", right);
-        printf("\nLe joueur %s a gagné\n", player->pseudo);
         return 1;
     }
 
@@ -217,8 +208,8 @@ void play_round(Player* player, char grid[3][3]){
     }
 }
 
-
-int play_bot(Player* bot, char grid[3][3]){
+// v1 
+void play_bot(Player* bot, char grid[3][3]){
     int X = rand() % 3;
     int Y = rand() % 3;
     while(grid[Y-1][X-1] != ' '){
@@ -226,8 +217,59 @@ int play_bot(Player* bot, char grid[3][3]){
         Y = rand() % 3;
     }
     grid[Y-1][X-1] = bot->symbol;    
+}
 
-    return 1;
+// v2 
+int play_botv2(Player* bot, char grid[3][3]){
+    /*
+    On va utiliser la fonction checkround pour implémenter l'exemple ( à ma manière ): 
+    https://bjc.berkeley.edu/bjc-r/cur/programming/5-algorithms/6-tic-tac-toe/4-making-computer-player-strategic.html
+    
+    1. On liste toutes les cases vides 
+    2. on regarde pour chacune des cases vides, si, une par une remplie ( en vidant à chaque fois celle d'avant ),
+       on trouve un coup gagnant pour le bot.
+    3. Si on ne trouve aucun coup gagnant, on fait le même procédé pour l'adversaire. 
+       Si on trouve un coup gagnant : on le joue.
+    4. Si on a rien, on joue un coin ou le milieu, si aucun n'est disponible, un coté quelconque ( optimisable à mort )
+    */
+
+    // hurting
+    char emptyX[9];
+    char emptyY[9];
+    int k = 0;
+    for(int i = 0; i < 3 ; i++ ){
+        for(int j = 0; j < 3; j++){
+            if(grid[i][j] == ' '){
+                emptyX[k] = i;
+                emptyY[k] = j;
+                k++;
+            }
+        }
+    }
+
+    // checks the bot possible win
+    for(int i = 0; i <= k ; i++){
+        grid[emptyX[k]][emptyY[k]] = 'o';
+        int test = check_round(bot, grid);
+        if(test == 1){
+            return;
+        }
+        if(test == 2){
+            return;
+        }
+        grid[emptyX[k]][emptyY[k]] = ' ';
+    }
+
+    // checks the player possible win
+    for(int i = 0; i <= k ; i++){
+        grid[emptyX[k]][emptyY[k]] = 'x';
+        int test = check_round(bot, grid);
+        if(test == 1){
+            grid[emptyX[k]][emptyY[k]] = 'o';
+            return;
+        }
+        grid[emptyX[k]][emptyY[k]] = ' ';
+    }
 }
 
 
@@ -251,8 +293,18 @@ int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool i
             }else{
                 pt_active = p1;
             }
-        }
+        } 
     }   
+    // le dernier a avoir joué c'est celui qui gagne ( j'espère )
+    printf("\nVictoire des %c !", pt_active->symbol);
+    printf("\nLe joueur %s a gagné\n", pt_active->pseudo);
+    if(pt_active == p1){
+        p1->win += 1 ;
+        p2->loose += 1 ;
+    }else{
+        p2->win += 1 ;
+        p1->loose += 1 ;
+    }
 }
 
 int main(){
@@ -306,16 +358,6 @@ int main(){
     bool reparty = true;
 
     while(reparty){
-        if(verif == 1){
-            if(pt_active == &player1){
-                player1.win += 1 ;
-                player2.loose += 1 ;
-            }else{
-                player2.win += 1 ;
-                player1.loose += 1 ;
-            }
-        }
-
         printf("Rejouer? (Y/n) > ");
 
         // on vide le buffer d'input : ' ' ; '\n' ; EOF 
