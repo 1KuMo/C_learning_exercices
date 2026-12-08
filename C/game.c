@@ -180,19 +180,28 @@ void display_grid(char grid[3][3]){
 
 
 void play_round(Player* player, char grid[3][3]){
-    char buff[2];
     int s1;
     int s2;
     bool played = false; 
+    char input[100];
+    char extra;
 
     while(!played){
         printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
-        // =============================
+        // ============================= 
         // https://www.w3schools.com/c/ref_stdio_sscanf.php
         // https://www.geeksforgeeks.org/c/fgets-function-in-c/
+        // ============================= 
 
-        fgets(buff, sizeof(buff), stdin);
-        sscanf(buff, "%d %d", &s1, &s2);
+        if(fgets(input, sizeof(input), stdin) == NULL){
+            return;
+        }
+
+        
+        if(sscanf(input, "%d %d %c", &s1, &s2, &extra) != 2){
+            printf("Entrée invalide ! Entrez deux nombres.\n");
+            continue;
+        }
 
         if((s1 > 0 && s1 <= 3) && (s2 > 0 && s2 <= 3)){
             if(grid[s2-1][s1-1] == ' '){
@@ -257,6 +266,12 @@ int main(){
         player_init(&player2, is_bot, -1);
     }else{ 
         player_init(&player2, is_bot, 2);
+    }
+    
+    // from the name scan 
+    int c = getchar();
+    while(c != '\n' && c != EOF){
+        c = getchar();
     }
 
     // ============ grid display ( 1st round ) ============ 
