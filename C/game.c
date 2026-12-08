@@ -145,7 +145,6 @@ int check_round(Player* player, char grid[3][3]){
         return 1;
     }
 
-    
 
     // match nul 
     bool nul = true ;
@@ -219,21 +218,29 @@ void play_round(Player* player, char grid[3][3]){
 }
 
 
-int play_bot(){
-    srand((unsigned int)time(NULL));
-    int tirage = rand() % 2 + 1;
-    
+int play_bot(Player* bot, char grid[3][3]){
+    int X = rand() % 3;
+    int Y = rand() % 3;
+    while(grid[Y-1][X-1] != ' '){
+        X = rand() % 3;
+        Y = rand() % 3;
+    }
+    grid[Y-1][X-1] = bot->symbol;    
 
     return 1;
 }
 
 
-int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2){
+int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool is_bot){
     // playMatch ne fait qu'une manche, le reste de la boucle se fait dans le main
     
     int verif = 0;
     while(verif == 0){
-        play_round(pt_active, grid);
+        if(pt_active == p2 && is_bot){
+            play_bot(p2, grid);
+        }else {
+            play_round(pt_active, grid);
+        }
         display_grid(grid);
         verif = check_round(pt_active, grid);
         // on va utiliser les magics numbers!!
@@ -295,7 +302,7 @@ int main(){
     
     int verif;
 
-    verif = playMatch(grid, pt_active, &player1, &player2);
+    verif = playMatch(grid, pt_active, &player1, &player2, is_bot);
     bool reparty = true;
 
     while(reparty){
@@ -334,7 +341,7 @@ int main(){
         
         init_grid(grid);
         display_grid(grid);
-        verif = playMatch(grid, pt_active, &player1, &player2);
+        verif = playMatch(grid, pt_active, &player1, &player2, is_bot);
     }
 
     // ============ end structure ============
