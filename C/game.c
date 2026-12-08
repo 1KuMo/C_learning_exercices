@@ -252,9 +252,11 @@ void play_botv2(Player* bot, char grid[3][3]){
         grid[emptyX[i]][emptyY[i]] = 'o';
         int test = check_round(bot, grid);
         if(test == 1){
+            display_grid(grid);
             return;
         }
         if(test == 2){
+            display_grid(grid);
             return;
         }
         grid[emptyX[i]][emptyY[i]] = ' ';
