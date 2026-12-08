@@ -100,7 +100,7 @@ int check_round(Player* player, char grid[3][3]){
             else if(c2 == c && c_good && c2 != ' ' && j==2){
                 printf("\nVictoire des %c !", c);
                 // le dernier a avoir joué c'est celui qui gagne ( j'espère )
-                printf("\nLe joueur %s a gagné", player->pseudo); 
+                printf("\nLe joueur %s a gagné\n", player->pseudo); 
                 return 1;
             }
 
@@ -109,7 +109,7 @@ int check_round(Player* player, char grid[3][3]){
             }
             else if(grid[i][j] == l && l_good && grid[i][j] != ' ' && j==2){
                 printf("\nVictoire des %c !", l);
-                printf("\nLe joueur %s a gagné", player->pseudo);
+                printf("\nLe joueur %s a gagné\n", player->pseudo);
                 return 1;
             }
         }
@@ -130,7 +130,7 @@ int check_round(Player* player, char grid[3][3]){
         }
         else if(left_good && left == grid[j][j] && j == 2 && grid[j][j] != ' '){
             printf("\nVictoire des %c !", left);
-            printf("\nLe joueur %s a gagné", player->pseudo);
+            printf("\nLe joueur %s a gagné\n", player->pseudo);
             return 1;
         }
 
@@ -189,8 +189,8 @@ void play_round(Player* player, char grid[3][3]){
         scanf("%d %d", &s1, &s2);
 
         if((s1 > 0 && s1 <= 3) && (s2 > 0 && s2 <= 3)){
-            if(grid[s1-1][s2-1] == ' '){
-                grid[s1-1][s2-1] = player->symbol;
+            if(grid[s2-1][s1-1] == ' '){
+                grid[s2-1][s1-1] = player->symbol;
                 played = true;
             }
             else {
@@ -273,7 +273,6 @@ int main(){
     }
     
     int verif;
-    
 
     verif = playMatch(grid, pt_active, &player1, &player2);
     bool reparty = true;
@@ -288,9 +287,41 @@ int main(){
                 player1.loose += 1 ;
             }
         }
+
+        printf("Rejouer? (Y/n) > ");
+        int c = getchar();
+
+        // on vide le buffer d'input : ' ' ; '\n' ; EOF 
+        while(c != '\n' && c != EOF){
+            c = getchar();
+        }
+
+        c = getchar();
+        if(c == 'n' || c == 'N'){
+            reparty = false;
+            continue;
+        }else if(c == '\n' || c == 'Y' || c == 'y'){
+            printf("\nNouvelle partie!\n");
+        }
+
+        tirage = rand() % 2 + 1;
+
+        if(tirage == 1){
+            pt_active = &player1;
+        }else{
+            pt_active = &player2;
+        }
+        
+        init_grid(grid);
+        display_grid(grid);
+        verif = playMatch(grid, pt_active, &player1, &player2);
     }
 
     // ============ end structure ============
+
+    printf("Thanks for playing the game!\n");
+    printf("Final scores : \n%s -> %d victory, %d loose.\n", player1.pseudo, player1.win, player1.loose);
+    printf("%s -> %d victory, %d loose.\n", player2.pseudo, player2.win, player2.loose);
 
     return 0;
 }
