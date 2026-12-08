@@ -180,13 +180,19 @@ void display_grid(char grid[3][3]){
 
 
 void play_round(Player* player, char grid[3][3]){
+    char buff[2];
     int s1;
     int s2;
     bool played = false; 
 
     while(!played){
         printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
-        scanf("%d %d", &s1, &s2);
+        // =============================
+        // https://www.w3schools.com/c/ref_stdio_sscanf.php
+        // https://www.geeksforgeeks.org/c/fgets-function-in-c/
+
+        fgets(buff, sizeof(buff), stdin);
+        sscanf(buff, "%d %d", &s1, &s2);
 
         if((s1 > 0 && s1 <= 3) && (s2 > 0 && s2 <= 3)){
             if(grid[s2-1][s1-1] == ' '){
