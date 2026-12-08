@@ -75,7 +75,7 @@ void init_grid(char grid[3][3]){
 }
 
 
-bool check_round(Player* player, char grid[3][3]){
+int check_round(Player* player, char grid[3][3]){
     // lignes et col
     char l;
     char c;
@@ -101,7 +101,7 @@ bool check_round(Player* player, char grid[3][3]){
                 printf("\nVictoire des %c !", c);
                 // le dernier a avoir joué c'est celui qui gagne ( j'espère )
                 printf("\nLe joueur %s a gagné", player->pseudo); 
-                return true;
+                return 1;
             }
 
             if(grid[i][j] != l){
@@ -110,7 +110,7 @@ bool check_round(Player* player, char grid[3][3]){
             else if(grid[i][j] == l && l_good && grid[i][j] != ' ' && j==2){
                 printf("\nVictoire des %c !", l);
                 printf("\nLe joueur %s a gagné", player->pseudo);
-                return true;
+                return 1;
             }
         }
     }
@@ -131,7 +131,7 @@ bool check_round(Player* player, char grid[3][3]){
         else if(left_good && left == grid[j][j] && j == 2 && grid[j][j] != ' '){
             printf("\nVictoire des %c !", left);
             printf("\nLe joueur %s a gagné", player->pseudo);
-            return true;
+            return 1;
         }
 
         // diag droite
@@ -141,8 +141,8 @@ bool check_round(Player* player, char grid[3][3]){
 
     if(right_list[0] == right_list[1] && right_list[1] == right_list[2] && right != ' '){
         printf("\nVictoire des %c !", right);
-        printf("\nLe joueur %s a gagné", player->pseudo);
-        return true;
+        printf("\nLe joueur %s a gagné\n", player->pseudo);
+        return 1;
     }
 
     
@@ -161,21 +161,21 @@ bool check_round(Player* player, char grid[3][3]){
         }
     }
     if(nul){
-        printf("Match nul!");
-        return true;
+        printf("Match nul!\n");
+        return 2;
     }
 
-    return false;
+    return 0;
 }
 
 
 void display_grid(char grid[3][3]){
-    printf("\n    1   2   3\n");
+    printf("\n     X=1 X=2 X=3\n");
     for (int l = 0; l < 3; l++){
-        printf("  +---+---+---+\n");
-        printf("%d | %c | %c | %c |\n", l + 1, grid[l][0], grid[l][1], grid[l][2]);
+        printf("    +---+---+---+\n");
+        printf("Y=%d | %c | %c | %c |\n", l + 1, grid[l][0], grid[l][1], grid[l][2]);
     }
-    printf("  +---+---+---+\n\n");
+    printf("    +---+---+---+\n\n");
 }
 
 
@@ -210,6 +210,27 @@ int play_bot(){
     
 
     return 1;
+}
+
+
+int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2){
+    // playMatch ne fait qu'une manche, le reste de la boucle se fait dans le main
+    
+    int verif = 0;
+    while(verif == 0){
+        play_round(pt_active, grid);
+        display_grid(grid);
+        verif = check_round(pt_active, grid);
+        // on va utiliser les magics numbers!!
+        // 0 -> on continue ; 1 -> victoire du dernier joueur qui a joué ; 2 -> match nul 
+        if(verif == 0){
+            if(pt_active == p1){
+                pt_active = p2;
+            }else{
+                pt_active = p1;
+            }
+        }
+    }   
 }
 
 int main(){
@@ -250,18 +271,24 @@ int main(){
     }else{
         pt_active = &player2;
     }
+    
+    int verif;
+    
 
-    bool verif = false;
-    while(!verif){
-        play_round(pt_active, grid);
-        display_grid(grid);
-        verif = check_round(pt_active, grid); // j'aurais pu gérer l'affichage avec des magics numbers mais on va éviter..
-        if(pt_active == &player1){
-            pt_active = &player2;
-        }else{
-            pt_active = &player1;
+    verif = playMatch(grid, pt_active, &player1, &player2);
+    bool reparty = true;
+
+    while(reparty){
+        if(verif == 1){
+            if(pt_active == &player1){
+                player1.win += 1 ;
+                player2.loose += 1 ;
+            }else{
+                player2.win += 1 ;
+                player1.loose += 1 ;
+            }
         }
-    }    
+    }
 
     // ============ end structure ============
 
