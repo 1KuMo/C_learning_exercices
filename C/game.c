@@ -220,7 +220,7 @@ void play_bot(Player* bot, char grid[3][3]){
 }
 
 // v2 
-int play_botv2(Player* bot, char grid[3][3]){
+void play_botv2(Player* bot, char grid[3][3]){
     /*
     On va utiliser la fonction checkround pour implémenter l'exemple ( à ma manière ): 
     https://bjc.berkeley.edu/bjc-r/cur/programming/5-algorithms/6-tic-tac-toe/4-making-computer-player-strategic.html
@@ -252,10 +252,10 @@ int play_botv2(Player* bot, char grid[3][3]){
         grid[emptyX[k]][emptyY[k]] = 'o';
         int test = check_round(bot, grid);
         if(test == 1){
-            return;
+            break;
         }
         if(test == 2){
-            return;
+            break;
         }
         grid[emptyX[k]][emptyY[k]] = ' ';
     }
@@ -266,10 +266,12 @@ int play_botv2(Player* bot, char grid[3][3]){
         int test = check_round(bot, grid);
         if(test == 1){
             grid[emptyX[k]][emptyY[k]] = 'o';
-            return;
+            break;
         }
         grid[emptyX[k]][emptyY[k]] = ' ';
     }
+
+    
 }
 
 
@@ -281,9 +283,9 @@ int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool i
         if(pt_active == p2 && is_bot){
             play_bot(p2, grid);
         }else {
+            display_grid(grid);
             play_round(pt_active, grid);
         }
-        display_grid(grid);
         verif = check_round(pt_active, grid);
         // on va utiliser les magics numbers!!
         // 0 -> on continue ; 1 -> victoire du dernier joueur qui a joué ; 2 -> match nul 
@@ -333,11 +335,10 @@ int main(){
         c = getchar();
     }
 
-    // ============ grid display ( 1st round ) ============ 
+    // ============ grid init ( 1st round ) ============ 
 
     char grid[3][3];
     init_grid(grid);
-    display_grid(grid);
 
     // ============ true gaming (loop) ============
 
