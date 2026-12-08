@@ -234,8 +234,8 @@ void play_botv2(Player* bot, char grid[3][3]){
     */
 
     // hurting
-    char emptyX[9];
-    char emptyY[9];
+    int emptyX[9];
+    int emptyY[9];
     int k = 0;
     for(int i = 0; i < 3 ; i++ ){
         for(int j = 0; j < 3; j++){
@@ -252,10 +252,10 @@ void play_botv2(Player* bot, char grid[3][3]){
         grid[emptyX[k]][emptyY[k]] = 'o';
         int test = check_round(bot, grid);
         if(test == 1){
-            break;
+            return;
         }
         if(test == 2){
-            break;
+            return;
         }
         grid[emptyX[k]][emptyY[k]] = ' ';
     }
@@ -266,12 +266,35 @@ void play_botv2(Player* bot, char grid[3][3]){
         int test = check_round(bot, grid);
         if(test == 1){
             grid[emptyX[k]][emptyY[k]] = 'o';
-            break;
+            
         }
         grid[emptyX[k]][emptyY[k]] = ' ';
     }
 
+    if (grid[2][2] == ' '){
+        grid[2][2] = 'o';
+        return;
+    }
     
+    int cornersX[] = {1,3,1,3}; 
+    int cornersY[] = {1,1,3,3};
+    for(int k = 0; k < 4; k++){
+        if(grid[cornersX[k]][cornersY[k]] == ' '){
+            // on prend le premier qui passe
+            grid[cornersX[k]][cornersY[k]] = 'o';
+        }
+    }
+
+    for(int i = 0; i < 3; i++){
+        for(int j = 0; j < 3 ; j++){
+            if(grid[i][j] == ' '){
+                // same
+                grid[i][j] = 'o';
+                return;
+            }
+        }
+    }
+
 }
 
 
@@ -281,7 +304,7 @@ int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool i
     int verif = 0;
     while(verif == 0){
         if(pt_active == p2 && is_bot){
-            play_bot(p2, grid);
+            play_botv2(p2, grid);
         }else {
             display_grid(grid);
             play_round(pt_active, grid);
