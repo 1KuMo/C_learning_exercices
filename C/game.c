@@ -310,7 +310,6 @@ int main(){
         }
 
         printf("Rejouer? (Y/n) > ");
-        int c = getchar();
 
         // on vide le buffer d'input : ' ' ; '\n' ; EOF 
         while(c != '\n' && c != EOF){
