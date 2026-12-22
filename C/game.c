@@ -16,7 +16,7 @@ int menu(){
         return players_amount;
     }
     for(int attempts = 1; attempts <= 3 ; attempts++){
-        printf("Please enter a valid value.( attempts n.%d )\nVotre choix : ", attempts);
+        printf("Please enter a valid value.( attempts n.%d )\nYour choice : ", attempts);
         scanf("%d", &players_amount);
             if(players_amount > 0 && players_amount <= 3){
                 return players_amount;
@@ -176,7 +176,7 @@ void play_round(Player* player, char grid[3][3]){
     char extra;
 
     while(!played){
-        printf("Au tour de %s\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
+        printf("It's %s turn!\nYour symbol is %c\nPosition X Y (1 a 3) > ", player->pseudo, player->symbol);
         // ============================= 
         // https://www.w3schools.com/c/ref_stdio_sscanf.php
         // https://www.geeksforgeeks.org/c/fgets-function-in-c/
@@ -188,7 +188,7 @@ void play_round(Player* player, char grid[3][3]){
 
         
         if(sscanf(input, "%d %d %c", &s1, &s2, &extra) != 2){
-            printf("Entrée invalide ! Entrez deux nombres.\n");
+            printf("Invalid input! Please enter two digits.\n");
             continue;
         }
 
@@ -198,7 +198,7 @@ void play_round(Player* player, char grid[3][3]){
                 played = true;
             }
             else {
-                printf("Case déjà occupée, choisissez une case libre.");
+                printf("Cell already filled, choose a free cell.");
             }
         }
         else {
@@ -307,6 +307,8 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
             else{
                 verif = play_botv2(p2, grid);
             }
+            display_grid(grid);
+
         }
         else {
             display_grid(grid);
@@ -314,7 +316,6 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
             verif = check_round(pt_active, grid);
         }
         
-        display_grid(grid);
         // on va utiliser les magics numbers!!
         // 0 -> on continue ; 1 -> victoire du dernier joueur qui a joué ; 2 -> match nul 
         if(verif == 0){
@@ -327,8 +328,9 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
     }   
     if(verif == 1){
         // le dernier a avoir joué c'est celui qui gagne ( j'espère )
-        printf("\nVictoire des %c !", pt_active->symbol);
-        printf("\nLe joueur %s a gagné\n", pt_active->pseudo);
+        display_grid(grid);
+        printf("\n%c won ! ggez", pt_active->symbol);
+        printf("\nPlayer %s won\n", pt_active->pseudo);
         if(pt_active == p1){
             p1->win += 1 ;
             p2->loose += 1 ;
@@ -338,7 +340,8 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
         }
     }
     else if(verif == 2){
-        printf("\nMatch nul !\n");
+        display_grid(grid);
+        printf("\nDraw !\n");
     }
 }
 
@@ -365,7 +368,7 @@ int main(){
     int bot_level = 2;
 
     if(is_bot){
-        printf("bot level (1 = random, 2 = strategic) : ");
+        printf("bot level (1 = random, 2 = impossible) : ");
         scanf("%d", &bot_level);
     }
 
@@ -398,7 +401,7 @@ int main(){
     bool reparty = true;
 
     while(reparty){
-        printf("Rejouer? (Y/n) > ");
+        printf("re-match? (Y/n) > ");
 
         // on vide le buffer d'input : ' ' ; '\n' ; EOF 
         while(c != '\n' && c != EOF){
@@ -410,7 +413,7 @@ int main(){
             reparty = false;
             continue;
         }else if(c == '\n' || c == 'Y' || c == 'y'){
-            printf("\nNouvelle partie!\n");
+            printf("\nNew game!\n");
         }
 
         tirage = rand() % 2 + 1;
@@ -422,15 +425,14 @@ int main(){
         }
         
         init_grid(grid);
-        display_grid(grid);
         playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
     }
 
     // ============ end structure ============
 
     printf("Thanks for playing the game!\n");
-    printf("Final scores : \n%s -> %d victory, %d loose.\n", player1.pseudo, player1.win, player1.loose);
-    printf("%s -> %d victory, %d loose.\n", player2.pseudo, player2.win, player2.loose);
+    printf("Final scores : \n%s ( %c ) -> %d victory, %d loose.\n", player1.pseudo, player1.symbol, player1.win, player1.loose);
+    printf("%s ( %c ) -> %d victory, %d loose.\n", player2.pseudo, player2.symbol, player2.win, player2.loose);
 
     return 0;
 }
