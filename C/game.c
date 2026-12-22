@@ -151,7 +151,6 @@ int check_round(Player* player, char grid[3][3]){
         }
     }
     if(nul){
-        printf("Match nul!\n");
         return 2;
     }
 
@@ -212,15 +211,15 @@ void play_round(Player* player, char grid[3][3]){
 void play_bot(Player* bot, char grid[3][3]){
     int X = rand() % 3;
     int Y = rand() % 3;
-    while(grid[Y-1][X-1] != ' '){
+    while(grid[Y][X] != ' '){
         X = rand() % 3;
         Y = rand() % 3;
     }
-    grid[Y-1][X-1] = bot->symbol;    
+    grid[Y][X] = bot->symbol;    
 }
 
 // v2 
-void play_botv2(Player* bot, char grid[3][3]){
+int play_botv2(Player* bot, char grid[3][3]){
     /*
     On va utiliser la fonction checkround pour implémenter l'exemple ( à ma manière ): 
     https://bjc.berkeley.edu/bjc-r/cur/programming/5-algorithms/6-tic-tac-toe/4-making-computer-player-strategic.html
@@ -252,12 +251,10 @@ void play_botv2(Player* bot, char grid[3][3]){
         grid[emptyX[i]][emptyY[i]] = 'o';
         int test = check_round(bot, grid);
         if(test == 1){
-            display_grid(grid);
-            return;
+            return 1;
         }
         if(test == 2){
-            display_grid(grid);
-            return;
+            return 2;
         }
         grid[emptyX[i]][emptyY[i]] = ' ';
     }
@@ -268,7 +265,7 @@ void play_botv2(Player* bot, char grid[3][3]){
         int test = check_round(bot, grid);
         if(test == 1){
             grid[emptyX[i]][emptyY[i]] = 'o';
-            return ; 
+            return 0; 
         }
         grid[emptyX[i]][emptyY[i]] = ' ';
     }
@@ -280,7 +277,7 @@ void play_botv2(Player* bot, char grid[3][3]){
         if(grid[cornersX[k]][cornersY[k]] == ' '){
             // on prend le premier qui passe
             grid[cornersX[k]][cornersY[k]] = 'o';
-            return;
+            return 0;
         }
     }
 
@@ -289,7 +286,7 @@ void play_botv2(Player* bot, char grid[3][3]){
             if(grid[i][j] == ' '){
                 // same
                 grid[i][j] = 'o';
-                return;
+                return 0;
             }
         }
     }
@@ -297,18 +294,27 @@ void play_botv2(Player* bot, char grid[3][3]){
 }
 
 
-int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool is_bot){
+void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool is_bot, int bot_level){
     // playMatch ne fait qu'une manche, le reste de la boucle se fait dans le main
     
     int verif = 0;
     while(verif == 0){
         if(pt_active == p2 && is_bot){
-            play_botv2(p2, grid);
-        }else {
+            if(bot_level == 1){
+                play_bot(p2, grid);
+                verif = check_round(pt_active, grid);
+            }
+            else{
+                verif = play_botv2(p2, grid);
+            }
+        }
+        else {
             display_grid(grid);
             play_round(pt_active, grid);
+            verif = check_round(pt_active, grid);
         }
-        verif = check_round(pt_active, grid);
+        
+        display_grid(grid);
         // on va utiliser les magics numbers!!
         // 0 -> on continue ; 1 -> victoire du dernier joueur qui a joué ; 2 -> match nul 
         if(verif == 0){
@@ -330,6 +336,9 @@ int playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool i
             p2->win += 1 ;
             p1->loose += 1 ;
         }
+    }
+    else if(verif == 2){
+        printf("\nMatch nul !\n");
     }
 }
 
@@ -353,6 +362,13 @@ int main(){
         player_init(&player2, is_bot, 2);
     }
     
+    int bot_level = 2;
+
+    if(is_bot){
+        printf("bot level (1 = random, 2 = strategic) : ");
+        scanf("%d", &bot_level);
+    }
+
     // from the name scan 
     int c = getchar();
     while(c != '\n' && c != EOF){
@@ -377,9 +393,8 @@ int main(){
         pt_active = &player2;
     }
     
-    int verif;
 
-    verif = playMatch(grid, pt_active, &player1, &player2, is_bot);
+    playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
     bool reparty = true;
 
     while(reparty){
@@ -408,7 +423,7 @@ int main(){
         
         init_grid(grid);
         display_grid(grid);
-        verif = playMatch(grid, pt_active, &player1, &player2, is_bot);
+        playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
     }
 
     // ============ end structure ============
