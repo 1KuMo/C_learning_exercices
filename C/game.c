@@ -224,13 +224,16 @@ int play_botv2(Player* bot, char grid[3][3]){
     On va utiliser la fonction checkround pour implémenter l'exemple ( à ma manière ): 
     https://bjc.berkeley.edu/bjc-r/cur/programming/5-algorithms/6-tic-tac-toe/4-making-computer-player-strategic.html
     
-    1. On liste toutes les cases vides 
-    2. on regarde pour chacune des cases vides, si, une par une remplie ( en vidant à chaque fois celle d'avant ),
+1. On liste toutes les cases vides 
+2. on regarde pour chacune des cases vides, si, une par une remplie ( en vidant à chaque fois celle d'avant ),
        on trouve un coup gagnant pour le bot.
-    3. Si on ne trouve aucun coup gagnant, on fait le même procédé pour l'adversaire. 
+3. Si on ne trouve aucun coup gagnant, on fait le même procédé pour l'adversaire. 
        Si on trouve un coup gagnant : on le joue.
-    4. Si on a rien, on joue un coin ou le milieu, si aucun n'est disponible, un coté quelconque ( optimisable à mort )
+4. Si on a rien, on joue un coin ou le milieu, si aucun n'est disponible, un coté quelconque ( optimisable à mort )
     */
+
+    char bot_symbol = bot->symbol;
+    char opponent_symbol = (bot_symbol == 'x') ? 'o' : 'x'; // wtf 
 
     // hurting
     int emptyX[10];
@@ -248,7 +251,7 @@ int play_botv2(Player* bot, char grid[3][3]){
 
     // checks the bot possible win
     for(int i = 0; i < k ; i++){
-        grid[emptyX[i]][emptyY[i]] = 'o';
+        grid[emptyX[i]][emptyY[i]] = bot_symbol;
         int test = check_round(bot, grid);
         if(test == 1){
             return 1;
@@ -261,10 +264,10 @@ int play_botv2(Player* bot, char grid[3][3]){
 
     // checks the player possible win
     for(int i = 0; i < k ; i++){
-        grid[emptyX[i]][emptyY[i]] = 'x';
+        grid[emptyX[i]][emptyY[i]] = opponent_symbol;
         int test = check_round(bot, grid);
         if(test == 1){
-            grid[emptyX[i]][emptyY[i]] = 'o';
+            grid[emptyX[i]][emptyY[i]] = bot_symbol;
             return 0; 
         }
         grid[emptyX[i]][emptyY[i]] = ' ';
@@ -276,7 +279,7 @@ int play_botv2(Player* bot, char grid[3][3]){
     for(int k = 0; k < 5; k++){
         if(grid[cornersX[k]][cornersY[k]] == ' '){
             // on prend le premier qui passe
-            grid[cornersX[k]][cornersY[k]] = 'o';
+            grid[cornersX[k]][cornersY[k]] = bot_symbol;
             return 0;
         }
     }
@@ -285,8 +288,99 @@ int play_botv2(Player* bot, char grid[3][3]){
         for(int j = 0; j < 3 ; j++){
             if(grid[i][j] == ' '){
                 // same
-                grid[i][j] = 'o';
+                grid[i][j] = bot_symbol;
                 return 0;
+            }
+        }
+    }
+
+}
+
+
+
+/*
+
+BOT V3
+
+*/
+
+int play_botv3(Player* bot, char grid[3][3], bool first){
+    char bot_sym = bot->symbol;
+    char opp_sym = (bot_sym == 'x') ? 'o' : 'x';
+
+    if(first){
+        play_bot(bot, grid);
+        first = false;
+        return 0;
+    }
+
+    // analyse grid
+    int bot_r = -1;
+    int bot_c = -1;
+    int opp_r = -1;
+    int opp_c = -1;
+
+    for(int i = 0; i < 3; i++){
+        for(int j = 0; j < 3; j++){
+            if(grid[i][j] == ' '){
+                // coup gagnant du bot
+                grid[i][j] = bot_sym;
+                if(check_round(bot, grid) == 1){
+                    bot_r = i;
+                    bot_c = j;
+                }
+                grid[i][j] = ' ';
+
+                // test menace adverse (si l'adversaire a 2 alignes)
+                grid[i][j] = opp_sym;
+                if(check_round(bot, grid) == 1){
+                    opp_r = i;
+                    opp_c = j;
+                }
+                grid[i][j] = ' ';
+            }
+        }
+    }
+
+    if(bot_r != -1){
+        grid[bot_r][bot_c] = bot_sym;
+        return 0;
+    }
+    else if(opp_r != -1){
+        /*
+        0 : we erase one opp symb and place ours randomly
+        1 : we place one symb, then bait to place another one in order to win, with fake hud for player's turn ( big bait )
+            
+        0 with winnable bot condition : we let him play, then erases his move to play ours in order to win 
+        */ 
+        int tirage = rand() % 2;
+        if(tirage==0){
+            // erase + place randomly
+
+        }
+
+    }
+    else{
+        /*
+        0 : we erase and place randomly
+        1 : we place one randomly, then 1/3 chances to place another one and win ; D 
+        */
+        int tirage = rand() % 2;
+        if(tirage == 0){
+            for(int i = 0; i < 3; i++){
+                for(int j = 0; j < 3; j++){
+                    if(grid[i][j] = opp_sym){
+                        grid[i][j] = ' ';
+                    }
+                }
+            }
+            play_bot(bot, grid);
+        }
+        else{
+            play_bot(bot, grid);
+            int tirage = rand() % 3; 
+            if(tirage == 2){
+                play_botv2(bot, grid);
             }
         }
     }
