@@ -372,6 +372,8 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
                         grid[i][j] = ' ';
                         continue;
                     }
+                    grid[i][j] = ' ';
+                    play_bot(bot, grid);
                     return 0;
                 }
             }
@@ -382,7 +384,7 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
         /*
         0 : we erase and place randomly
         1 : we place one randomly, then 1/3 chances to place another one (and win?) ; D 
-        1/6 chances to place 1 with v2 , then another one in order to win
+            -> 1/6 chances to place 1 with v2 , then another one in order to win
         */
         if(tirage == 0){
             for(int i = 0; i < 3; i++){
@@ -393,23 +395,24 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
                 }
             }
             play_bot(bot, grid);
+            return 0;
         }
-        else{
-            int miracle = rand() % 6; 
-            if(!miracle){
-                (void)play_botv2(bot, grid);
-                //waiting time
-                (void)play_botv2(bot, grid);
-                return 0;
-            }
+        
+        int miracle = rand() % 6; 
+        if(!miracle){
+            (void)play_botv2(bot, grid);
+            //waiting time
+            (void)play_botv2(bot, grid);
+            return 0;
+        }
 
+        play_bot(bot, grid);
+        int tirage = rand() % 3; 
+        if(tirage == 2){
+            //waiting time
             play_bot(bot, grid);
-            int tirage = rand() % 3; 
-            if(tirage == 2){
-                //waiting time
-                play_bot(bot, grid);
-            }
         }
+        
     }
 
 }
