@@ -342,8 +342,18 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
         }
     }
 
+    int tirage = rand() % 2;
+
     if(bot_r != -1){
-        grid[bot_r][bot_c] = bot_sym;
+        /*
+        0 : we place for one deliberaly in a non-win position, then place the real one to win
+        1 : just win
+        */ 
+        if(tirage){
+            grid[bot_r][bot_c] = bot_sym;
+            return 0;
+        }
+        
         return 0;
     }
     else if(opp_r != -1){
@@ -353,19 +363,27 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
             
         0 with winnable bot condition : we let him play, then erases his move to play ours in order to win 
         */ 
-        int tirage = rand() % 2;
         if(tirage==0){
             // erase + place randomly
-
+            for(int i = 0; i < 3; i++){
+                for(int j = 0; j < 3; j++){
+                    grid[i][j] = bot_sym;
+                    if(check_round(bot, grid)){ // no draw here #ff
+                        grid[i][j] = ' ';
+                        continue;
+                    }
+                    return 0;
+                }
+            }
         }
 
     }
     else{
         /*
         0 : we erase and place randomly
-        1 : we place one randomly, then 1/3 chances to place another one and win ; D 
+        1 : we place one randomly, then 1/3 chances to place another one (and win?) ; D 
+        1/6 chances to place 1 with v2 , then another one in order to win
         */
-        int tirage = rand() % 2;
         if(tirage == 0){
             for(int i = 0; i < 3; i++){
                 for(int j = 0; j < 3; j++){
@@ -377,10 +395,19 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
             play_bot(bot, grid);
         }
         else{
+            int miracle = rand() % 6; 
+            if(!miracle){
+                (void)play_botv2(bot, grid);
+                //waiting time
+                (void)play_botv2(bot, grid);
+                return 0;
+            }
+
             play_bot(bot, grid);
             int tirage = rand() % 3; 
             if(tirage == 2){
-                play_botv2(bot, grid);
+                //waiting time
+                play_bot(bot, grid);
             }
         }
     }
