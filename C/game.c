@@ -32,6 +32,7 @@ typedef struct{
     char symbol;
     int win;
     int loose;
+    bool first;
 } Player;
 
 
@@ -304,13 +305,14 @@ BOT V3
 
 */
 
-int play_botv3(Player* bot, char grid[3][3], bool first){
+int play_botv3(Player* bot, char grid[3][3]){
     char bot_sym = bot->symbol;
     char opp_sym = (bot_sym == 'x') ? 'o' : 'x';
 
-    if(first){
+    // ne pas oublier bot.first = true juste avant l'appel 1 ( sans répétition ) ( pour quand je ferais l'appel dans le main )
+    if(bot->first){
         play_bot(bot, grid);
-        first = false;
+        bot->first = false;
         return 0;
     }
 
@@ -349,11 +351,23 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
         0 : we place for one deliberaly in a non-win position, then place the real one to win
         1 : just win
         */ 
-        if(tirage){
-            grid[bot_r][bot_c] = bot_sym;
-            return 0;
+        if(!tirage){
+            for(int i=0; i<3 ; i++){
+                for(int j=0; j<3 ; j++){
+                    if(grid[i][j] == ' ')
+                        grid[i][j] = bot_sym;
+                        if(check_round(bot, grid)){
+                            grid[i][j] = ' ';
+                            continue;
+                        }
+                        else{
+                            // sleep timer ( oops ) + display grid 
+                            grid[bot_r][bot_c] = bot_sym;
+                        }
+                }
+            }
         }
-        
+        grid[bot_r][bot_c] = bot_sym;
         return 0;
     }
     else if(opp_r != -1){
@@ -379,6 +393,7 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
             }
         }
 
+
     }
     else{
         /*
@@ -389,7 +404,7 @@ int play_botv3(Player* bot, char grid[3][3], bool first){
         if(tirage == 0){
             for(int i = 0; i < 3; i++){
                 for(int j = 0; j < 3; j++){
-                    if(grid[i][j] = opp_sym){
+                    if(grid[i][j] == opp_sym){
                         grid[i][j] = ' ';
                     }
                 }
