@@ -42,6 +42,7 @@ bool player_init(Player* p, bool is_bot, int p_num){
         p->symbol = 'o';
         p->win = 0;
         p->loose = 0;
+        p->first = true;
         return true;
     }
 
@@ -330,6 +331,7 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
                 if(check_round(bot, grid) == 1){
                     bot_r = i;
                     bot_c = j;
+
                 }
                 grid[i][j] = ' ';
 
@@ -345,26 +347,98 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
     }
 
     if(noWay){
+        printf("\nwait\n");
+        // lil waiting time
+        printf("what happened");
+        //  llil waiting time
+        printf("\033[H\033[2J");
+
+
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
                 if(grid[i][j] == opp_sym){
                     grid[i][j] = ' ';
-                    if(check_round(bot, grid)){
+                    if(check_round(bot, grid) == 1){
                         grid[i][j] = opp_sym;
                         continue;
                     }
-                    printf("\nThat move was not included in the free plan\n");
-                    //waiting time
-                    display_grid(grid);
-                    grid[bot_r][bot_c] = bot_sym;
-                    //waiting time
-                    display_grid(grid);
-                    printf("\nWay better");
-                    return 1;
+                    
+                    if (bot_r != -1){
+                        //waiting time
+                        grid[bot_r][bot_c] = bot_sym;
+                        display_grid(grid);
+                        if(rand() % 2) printf("\nThat move was not included in the free plan\n");
+                        else printf("\nThree in a row? One of those Xs was offside.\n");
+                        return 1;
+                    } 
+                    
+                    else if (!(bot_r != -1)){
+                        printf("\nhuh.. I can't let you win...");
+                        // little waiting time
+                        printf("I need to find something..");
+                        // little waiting time
+                        printf("FASTER");
+                        // very little tiny waiting time
+                        for(int l = 0; l < 3; l++){
+                            for(int col = 0; col < 3; col++){
+                                // very little waiting time
+                                printf("\033[H\033[2J");
+                                grid[l][col] = bot_sym;
+                                display_grid(grid);
+                            }
+                        }
+                        printf("\033[H\033[2J");
+                        // lil waiting time
+                        display_grid(grid);
+                        printf("\nThere we go :D\nWay better, isn't it?");
+                        // little waiting time
+                        printf("\033[H\033[2J");
+                        return 1;
+                    }
                 } 
             }
         }
     }
+
+    if(bot_r != -1 && opp_r != -1){
+        // 1 : we place one symb, then bait to place another one in order to win, with fake hud for player's turn ( big bait )
+        // Three in a row? One of those Xs was offside. Your X has expired. Buy one, get one free.
+        int posX = -1; 
+        int posY = -1;
+        printf("\033[H\033[2J");
+        for(int i = 0; i < 3; i++){
+            for(int j = 0; j < 3; j++){
+                if(grid[i][j] == ' ' && grid[i][j] != grid[opp_r][opp_c]){
+                    grid[i][j] = bot_sym;
+                    posX = i;
+                    posY = j;
+                    break;
+                }
+            }
+            if(posX != -1) break;
+        }
+
+        display_grid(grid);
+        printf("It's your turn!\nYour symbol is %c\nPosition X Y (1 a 3) > ", opp_sym);
+        char input[100];
+        scanf("%s", &input);
+        printf("\nwhy are you laughing - you seriously tought I didn't see that??\npff..");
+        grid[posX][posY] = ' ';
+        display_grid(grid);
+        // little waiting time
+        printf("\nwait, give me a sec.. ITS NOT BECAUSE I DONT SEE IT! hmpff..\n");
+        // liitle waiting time 
+        printf("HAHA I FOUN-- I mean.. look, I knew it.. I was clearly joking.\n haha-"); 
+        grid[bot_r][bot_c] = bot_sym;
+        display_grid;
+        return 1;
+    }
+
+
+
+
+
+
 
     // cheat
     int tirage = rand() % 2;
@@ -379,21 +453,22 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
         if(!tirage){
             for(int i=0; i<3 ; i++){
                 for(int j=0; j<3 ; j++){
-                    if(grid[i][j] == ' ')
+                    if(grid[i][j] == ' '){
                         grid[i][j] = bot_sym;
-                        if(check_round(bot, grid)){
+                        if(check_round(bot, grid) == 1){
                             grid[i][j] = ' ';
                             continue;
                         }
                         else{
                             display_grid(grid);
                             // sleep timer ( oops ) 
-                            printf("\nActually, one more thing..");
+                            if(rand() % 2) printf("\nActually, one more thing..");
+                            else printf("\nThat was a practice move. This one counts.");
                             grid[bot_r][bot_c] = bot_sym;
                             display_grid(grid);
-                            printf("\nNow we're good.");
                             return 1;
                         }
+                    }
                 }
             }
         }
@@ -403,37 +478,32 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
 
     else if(opp_r != -1){
         /*
-        0 : we erase one opp symb and place ours randomly
-        1 : we place one symb, then bait to place another one in order to win, with fake hud for player's turn ( big bait )
-            
-        0 with winnable bot condition : we let him play, then erases his move to play ours in order to win 
+        we erase one opp symb and place ours randomly
         */ 
-        if(tirage==0){
-            // erase + place randomly
-            for(int i = 0; i < 3; i++){
-                for(int j = 0; j < 3; j++){
+        for(int i = 0; i < 3; i++){
+            for(int j = 0; j < 3; j++){
+                if(grid[i][j]== ' '){
                     grid[i][j] = bot_sym;
                     if(check_round(bot, grid)){ // no draw here #ff
                         grid[i][j] = ' ';
                         continue;
                     }
-                    grid[i][j] = ' ';
-                    play_bot(bot, grid);
-                    return 0;
-                }
+                } 
+            
+                grid[i][j] = ' ';
+                display_grid(grid);
+                printf("Your X has expired.");
+                // waiting time
+                play_bot(bot, grid);
+                display_grid(grid);
+                return 0;
             }
         }
-
-        char input[100];
-        if(scanf("%s", &input) != NULL){
-            return;
-        }
-
     }
     else{
         /*
         0 : we erase and place randomly
-        1 : we place one randomly, then 1/3 chances to place another one (and win?) ; D 
+        1 : we place one randomly, then 1/2 chances to place another one (and win?) ; D 
             -> 1/6 chances to place 1 with v2 , then another one in order to win
         */
         if(tirage == 0){
@@ -441,26 +511,36 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
                 for(int j = 0; j < 3; j++){
                     if(grid[i][j] == opp_sym){
                         grid[i][j] = ' ';
+                        display_grid(grid);
+                        printf("\nI'm sure that move wasn't allowed");
+                        // waiting time
+                        play_bot(bot, grid);
+                        display_grid(grid);
+                        return 0;
                     }
                 }
             }
-            play_bot(bot, grid);
-            return 0;
         }
         
         int miracle = rand() % 6; 
         if(!miracle){
             (void)play_botv2(bot, grid);
+            display_grid(grid);
             //waiting time
+            printf("\nWAIT, LOOK AT THIS-");
             (void)play_botv2(bot, grid);
+            display_grid(grid);
             return 0;
         }
 
         play_bot(bot, grid);
-        int tirage = rand() % 3; 
-        if(tirage == 2){
+        int tirage = rand() % 2; 
+        if(tirage){
+            printf("\nhold on, forgot something real quick");
             //waiting time
             play_bot(bot, grid);
+            display_grid(grid);
+            return 0;
         }
         
     }
@@ -502,14 +582,18 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
         } 
     }   
     if(verif == 1){
-        if(bot_level == 3 && pt_active == p1){
-            // nice try buddy 
-            assert(play_botv3(p2, grid, true)); // no way player wins
-        }
         // le dernier a avoir joué c'est celui qui gagne ( j'espère )
         display_grid(grid);
         printf("\n%c won ! ggez", pt_active->symbol);
         printf("\nPlayer %s won\n", pt_active->pseudo);
+        if(bot_level == 3 && pt_active == p1){
+            // nice try buddy 
+            assert(play_botv3(p2, grid, true)); // no way player wins
+            display_grid(grid);
+            printf("\n%c won ! ggez", pt_active->symbol);
+            printf("\nPlayer %s won\n", pt_active->pseudo);
+            printf("\n..skill issue ig");
+        }
         if(pt_active == p1){
             p1->win += 1 ;
             p2->loose += 1 ;
@@ -602,11 +686,10 @@ int main(){
 
         tirage = rand() % 2 + 1;
 
-        if(tirage == 1){
+        if(tirage == 1 || bot_level == 3){
             pt_active = &player1;
         }else{
             pt_active = &player2;
-        }
         
         init_grid(grid);
         playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
