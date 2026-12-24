@@ -572,6 +572,7 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
             printf("Actually, one more thing.\n");
             wait_ms(600);
             play_bot(bot, grid);
+            if(check_round(bot, grid)) return 1;
             display_grid(grid);
             return 0;
         }
