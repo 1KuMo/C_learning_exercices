@@ -687,8 +687,6 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
 
             if(play_botv3(p2, grid, true) == 1){
                 pt_active = p2;
-                printf("\n%c won ! ggez", pt_active->symbol);
-                printf("\nPlayer %s won\n", pt_active->pseudo);
             }
         }
 
