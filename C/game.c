@@ -362,8 +362,8 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
     }
 
     if(noWay){
+        bool is_draw = (check_round(bot, grid) == 2);
         wait_ms(3000);
-        display_grid(grid);
         printf("\033[H\033[2J");
         wait_ms(1500);
         printf("\n");
@@ -402,12 +402,10 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
                         }
                     }
 
-                    if(found){
+                    if(found && !is_draw){
                         wait_ms(2400);
                         printf("Three in a row? Heh, one of those Xs was offside.\n");
                         wait_ms(1700);
-                        display_grid(grid);
-                        wait_ms(900);
                         printf("looser\n");
                         wait_ms(400);
                         return 1;
@@ -446,7 +444,7 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
         int posY = -1;
         for(int i = 0; i < 3; i++){
             for(int j = 0; j < 3; j++){
-                if(grid[i][j] == ' ' && !(i == opp_r && j == opp_c)){
+                if(grid[i][j] == ' ' && !(i == opp_r && j == opp_c) && !(i == bot_r && j == bot_c)){
                     grid[i][j] = bot_sym;
                     posX = i;
                     posY = j;
@@ -477,12 +475,16 @@ int play_botv3(Player* bot, char grid[3][3], bool noWay){
         wait_ms(2200);
         printf("ITS NOT BECAUSE I DONT SEE IT! hmpff..\n");
         wait_ms(3400);
-        printf("HAHA I FOUN-- I mean.. look, I knew it.. I was clearly joking.\n haha-\n"); 
-        wait_ms(3400);
-        printf("anyway, you lost");
-        if(bot->win > 0) printf(", once again");
-        wait_ms(1500);
+        printf("HAHA I FOUN-- I mean.. look, I knew it.. I was clearly joking.\nhaha-\n"); 
+        wait_ms(2300);
         printf("\033[H\033[2J");
+        display_grid(grid);
+        wait_ms(1700);
+        printf("so.. hum- anyways, you lost");
+        if(bot->win > 0) printf(", once again");
+        printf("\n");
+        wait_ms(1500);
+        
         grid[bot_r][bot_c] = bot_sym;
         return 1;
     }
@@ -648,11 +650,11 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
             }
             else if(bot_level == 2) verif = play_botv2(p2, grid);
             
-            if(bot_level == 3){
+            else if(bot_level == 3){
                 play_botv3(p2, grid, false);
                 verif = check_round(p2, grid);
             }
-            else display_grid(grid);
+            
         }
         else {
             if(bot_level != 3 || p2->first) display_grid(grid);
