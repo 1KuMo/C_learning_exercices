@@ -835,6 +835,7 @@ int main(){
             }
 
             if(c == 'n' || c == 'N'){
+                printf("\033[H\033[2J");
                 reparty = false;
                 continue;
             }else if(c == '\n' || c == 'Y' || c == 'y'){
