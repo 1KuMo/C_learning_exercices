@@ -724,99 +724,161 @@ void playMatch(char grid[3][3], Player* pt_active, Player* p1, Player* p2, bool 
 
 int main(){
     srand((unsigned int)time(NULL)); // time(NULL) returns the timestamp
-    int amount = menu();
-    if(amount == 3) return 0;
+    Player savedPlayers[100];
+    bool savedIsBot[100];
+    int savedCount = 0;
 
-    // ============ player initiation ============
+    while(true){
+        int amount = menu();
+        if(amount == 3) break;
 
-    bool is_bot = false;
+        bool is_bot = false;
+        Player player1 = {0};
+        Player player2 = {0};
+        player_init(&player1, is_bot, 1);
 
-    Player player1;
-    Player player2;
-    player_init(&player1, is_bot, 1);
+        if(amount == 1){
+            is_bot = true;
+            player_init(&player2, is_bot, -1);
+        }else{
+            player_init(&player2, is_bot, 2);
+        }
 
-    if(amount == 1){
-        is_bot = true;
-        player_init(&player2, is_bot, -1);
-    }else{ 
-        player_init(&player2, is_bot, 2);
-    }
-    
-    int bot_level = 2;
-
-    if(is_bot){
+        int bot_level = 2;
+        if(is_bot){
             bot_level = -1;
             while(bot_level < 1 || bot_level > 3){
                 printf("bot level (1 = random, 2 = impossible, 3 = ?) : ");
                 if(scanf("%d", &bot_level) != 1){
                     bot_level = -1;
                 }
-                // on vide le buffer (marche aussi si l'utilisateur a tapé des lettres)
                 int tmp;
                 while((tmp = getchar()) != '\n' && tmp != EOF);
             }
 
-            if(bot_level == 3 && rand() % 6 == 2){
-                player2.win++;
-                printf("\nThe bot won the first duel (bot score = 1).\n(just because you thought you had a chance against it)\n");
-            }
-        }
-
-    // ============ grid init ( 1st round ) ============ 
-
-    char grid[3][3];
-    init_grid(grid);
-
-    // ============ true gaming (loop) ============
-
-    int tirage = rand() % 2 + 1;
-
-    Player *pt_active;
-
-    if(tirage == 1 || bot_level == 3){
-        pt_active = &player1;
-    }else{
-        pt_active = &player2;
-    }
-    
-
-    int c;
-    playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
-    bool reparty = true;
-
-    while(reparty){
-        printf("re-match? (Y/n) > ");
-        c = getchar();
-        if(c != '\n' && c != EOF){
+        }else{
+            // player_init reads names with scanf, so clear the newline before fgets reads a move.
             int tmp;
             while((tmp = getchar()) != '\n' && tmp != EOF);
         }
 
-        if(c == 'n' || c == 'N'){
-            reparty = false;
-            continue;
-        }else if(c == '\n' || c == 'Y' || c == 'y'){
-            printf("\033[H\033[2J");
-            printf("\nNew game!\n");
+        // Find or register player 1 without overwriting earlier players' records.
+        int player1Index = -1;
+        for(int i = 0; i < savedCount; i++){
+            if(!savedIsBot[i] && strcmp(savedPlayers[i].pseudo, player1.pseudo) == 0){
+                player1Index = i;
+                break;
+            }
+        }
+        if(player1Index == -1){
+            if(savedCount >= 100){
+                printf("Player list is full.\n");
+                break;
+            }
+            player1Index = savedCount++;
+            savedPlayers[player1Index] = player1;
+            savedPlayers[player1Index].win = 0;
+            savedPlayers[player1Index].loose = 0;
+            savedIsBot[player1Index] = false;
+        }else{
+            player1.win = savedPlayers[player1Index].win;
+            player1.loose = savedPlayers[player1Index].loose;
         }
 
-        tirage = rand() % 2 + 1;
-        player2.first = true;
+        // Find or register player 2. The bot is a separate identity from a human named "Bot".
+        int player2Index = -1;
+        for(int i = 0; i < savedCount; i++){
+            if(i != player1Index && savedIsBot[i] == is_bot && strcmp(savedPlayers[i].pseudo, player2.pseudo) == 0){
+                player2Index = i;
+                break;
+            }
+        }
+        if(player2Index == -1){
+            if(savedCount >= 100){
+                printf("Player list is full.\n");
+                break;
+            }
+            player2Index = savedCount++;
+            savedPlayers[player2Index] = player2;
+            savedPlayers[player2Index].win = 0;
+            savedPlayers[player2Index].loose = 0;
+            savedIsBot[player2Index] = is_bot;
+        }else{
+            player2.win = savedPlayers[player2Index].win;
+            player2.loose = savedPlayers[player2Index].loose;
+        }
 
+        if(is_bot && bot_level == 3 && rand() % 6 == 2){
+            player2.win++;
+            printf("\nThe bot won the first duel (bot score = 1).\n(just because you thought you had a chance against it)\n");
+        }
+
+        char grid[3][3];
+        init_grid(grid);
+
+        int tirage = rand() % 2 + 1;
+        Player *pt_active;
         if(tirage == 1 || bot_level == 3){
             pt_active = &player1;
         }else{
             pt_active = &player2;
         }
-        init_grid(grid);
+
         playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
+        bool reparty = true;
+        while(reparty){
+            printf("re-match? (Y/n) > ");
+            int c = getchar();
+            if(c != '\n' && c != EOF){
+                int tmp;
+                while((tmp = getchar()) != '\n' && tmp != EOF);
+            }
+
+            if(c == 'n' || c == 'N'){
+                reparty = false;
+                continue;
+            }else if(c == '\n' || c == 'Y' || c == 'y'){
+                printf("\033[H\033[2J");
+                printf("\nNew game!\n");
+            }
+
+            tirage = rand() % 2 + 1;
+            player2.first = true;
+            if(tirage == 1 || bot_level == 3){
+                pt_active = &player1;
+            }else{
+                pt_active = &player2;
+            }
+            init_grid(grid);
+            playMatch(grid, pt_active, &player1, &player2, is_bot, bot_level);
+        }
+
+        // Save both players' updated totals before the next menu choice creates new local players.
+        savedPlayers[player1Index] = player1;
+        savedPlayers[player2Index] = player2;
     }
 
-    // ============ end structure ============
+    // Sort by wins, then by fewer losses for ties.
+    for(int i = 0; i < savedCount; i++){
+        for(int j = i + 1; j < savedCount; j++){
+            if(savedPlayers[j].win > savedPlayers[i].win ||
+               (savedPlayers[j].win == savedPlayers[i].win && savedPlayers[j].loose < savedPlayers[i].loose)){
+                Player tempPlayer = savedPlayers[i];
+                savedPlayers[i] = savedPlayers[j];
+                savedPlayers[j] = tempPlayer;
+                bool tempIsBot = savedIsBot[i];
+                savedIsBot[i] = savedIsBot[j];
+                savedIsBot[j] = tempIsBot;
+            }
+        }
+    }
 
     printf("Thanks for playing the game!\n");
-    printf("Final scores : \n%s ( %c ) -> %d victory, %d loose.\n", player1.pseudo, player1.symbol, player1.win, player1.loose);
-    printf("%s ( %c ) -> %d victory, %d loose.\n", player2.pseudo, player2.symbol, player2.win, player2.loose);
+    printf("Final scores, highest wins first:\n");
+    for(int i = 0; i < savedCount; i++){
+        printf("%d. %s%s - %d wins, %d losses\n", i + 1, savedPlayers[i].pseudo,
+               savedIsBot[i] ? " (computer)" : "", savedPlayers[i].win, savedPlayers[i].loose);
+    }
 
     return 0;
 }
